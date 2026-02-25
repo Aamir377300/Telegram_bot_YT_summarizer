@@ -1,0 +1,29 @@
+{
+  "name": "youtube-bot",
+  "version": "1.0.0",
+  "description": "Telegram YouTube Summarizer & Q&A Bot powered by Groq + OpenClaw",
+  "main": "index.js",
+  "type": "module",
+  "scripts": {
+    "start": "node index.js",
+    "dev": "node --watch index.js",
+    "test": "node test.js"
+  },
+  "dependencies": {
+    "dotenv": "^16.4.5",
+    "grammy": "^1.40.0",
+    "groq-sdk": "^0.9.1",
+    "node-cache": "^5.1.2",
+    "youtube-captions-scraper": "^2.0.3",
+    "youtube-transcript": "^1.2.1"
+  },
+  "keywords": [
+    "telegram",
+    "youtube",
+    "summarizer",
+    "groq",
+    "openclaw"
+  ],
+  "author": "Eywa SDE Intern",
+  "license": "MIT"
+}

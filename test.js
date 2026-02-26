@@ -1,9 +1,6 @@
-/**
- * test.js — Automated tests for YouTube Summarizer Bot
- * Tests all core functionality without needing a live Telegram connection
- *
- * Run: node test.js
- */
+// Tests all core functionality without needing a live Telegram connection
+
+// Run: node test.js
 
 import dotenv from 'dotenv';
 import { fileURLToPath } from 'url';
@@ -15,7 +12,7 @@ import { detectLanguageRequest, resolveLanguageCode, SUPPORTED_LANGUAGES } from 
 import { setSession, getSession, clearSession, getUserLanguage, setUserLanguage } from './session.js';
 import { isValidQuestion } from './qa.js';
 
-// ─── Test runner ─────────────────────────────────────────────────────────────
+//  Test runner 
 let passed = 0;
 let failed = 0;
 
@@ -47,7 +44,7 @@ function assertEqual(a, b, msg) {
   if (a !== b) throw new Error(msg || `Expected ${JSON.stringify(b)}, got ${JSON.stringify(a)}`);
 }
 
-// ─── Test Suite 1: URL Extraction ─────────────────────────────────────────────
+//  Test Suite 1: URL Extraction
 async function testUrlExtraction() {
   console.log('\n📌 TEST SUITE 1: URL Extraction');
 
@@ -94,7 +91,7 @@ async function testUrlExtraction() {
   });
 }
 
-// ─── Test Suite 2: Timestamp Formatting ──────────────────────────────────────
+// Test Suite 2: Timestamp Formatting 
 async function testTimestamps() {
   console.log('\n⏱️  TEST SUITE 2: Timestamp Formatting');
 
@@ -119,7 +116,7 @@ async function testTimestamps() {
   });
 }
 
-// ─── Test Suite 3: Language Support ──────────────────────────────────────────
+// Test Suite 3: Language Support
 async function testLanguageSupport() {
   console.log('\n🌐 TEST SUITE 3: Language Support');
 
@@ -176,7 +173,7 @@ async function testLanguageSupport() {
   });
 }
 
-// ─── Test Suite 4: Session Management ────────────────────────────────────────
+// Test Suite 4: Session Management
 async function testSessionManager() {
   console.log('\n💾 TEST SUITE 4: Session Management');
 
@@ -222,7 +219,7 @@ async function testSessionManager() {
   });
 }
 
-// ─── Test Suite 5: Groq API Connectivity ─────────────────────────────────────
+// Test Suite 5: Groq API Connectivity 
 async function testGroqConnectivity() {
   console.log('\n🤖 TEST SUITE 5: Groq API Connectivity');
 
@@ -245,7 +242,7 @@ async function testGroqConnectivity() {
   });
 }
 
-// ─── Test Suite 6: Transcript Fetching ───────────────────────────────────────
+// Test Suite 6: Transcript Fetching 
 async function testTranscriptFetch() {
   console.log('\n📝 TEST SUITE 6: Transcript Fetching (Live)');
 
@@ -278,7 +275,7 @@ async function testTranscriptFetch() {
   });
 }
 
-// ─── Test Suite 7: Summary Generation (Groq) ─────────────────────────────────
+// Test Suite 7: Summary Generation (Groq)
 async function testSummaryGeneration() {
   console.log('\n📋 TEST SUITE 7: Summary Generation (Groq)');
 
@@ -315,7 +312,7 @@ async function testSummaryGeneration() {
   });
 }
 
-// ─── Test Suite 8: Q&A Engine ────────────────────────────────────────────────
+// Test Suite 8: Q&A Engine 
 async function testQAEngine() {
   console.log('\n💬 TEST SUITE 8: Q&A Engine');
 
@@ -352,7 +349,7 @@ async function testQAEngine() {
   });
 }
 
-// ─── Main Test Runner ─────────────────────────────────────────────────────────
+// Main Test Runner 
 async function runAllTests() {
   console.log('════════════════════════════════════════════');
   console.log('🧪 YouTube Summarizer Bot — Test Suite');

@@ -9,6 +9,7 @@ A smart YouTube assistant that summarizes any video and answers questions — su
 ## 🚀 Quick Start
 
 ### Prerequisites
+
 - Node.js ≥ 22
 - [yt-dlp](https://github.com/yt-dlp/yt-dlp) v2026+ (`brew install yt-dlp`)
 - Groq API key (free at [console.groq.com](https://console.groq.com))
@@ -23,9 +24,8 @@ cd youtube-bot
 # 2. Install dependencies
 npm install
 
-# 3. Configure environment (already set in ../.env)
-#    Required: GROQ_API_KEY, TELEGRAM_BOT_TOKEN
-cat ../.env | grep -E "GROQ|TELEGRAM"
+# 3. Configure environment 
+cp .env.example .env
 
 # 4. Run tests to verify
 node test.js
@@ -35,6 +35,7 @@ node index.js
 ```
 
 ### Expected Output
+
 ```
 🚀 YouTube Summarizer Bot starting...
 ✅ Bot started! Username: @YourBotName
@@ -45,24 +46,25 @@ node index.js
 
 ## 📖 Usage
 
-| Action | What to do |
-|--------|-----------|
-| Summarize video | Send any YouTube URL |
-| Ask a question | Type your question after loading a video |
+| Action          | What to do                                           |
+| --------------- | ---------------------------------------------------- |
+| Summarize video | Send any YouTube URL                                 |
+| Ask a question  | Type your question after loading a video             |
 | Switch language | `/language hi` (or `kn`, `ta`, `te`, `mr`) |
-| Deep dive | `/deepdive` |
-| Action points | `/actionpoints` |
-| Reset | `/clear` |
+| Deep dive       | `/deepdive`                                        |
+| Action points   | `/actionpoints`                                    |
+| Reset           | `/clear`                                           |
 
 ### Supported Languages
-| Code | Language | Script |
-|------|----------|--------|
-| `en` | English | Default |
-| `hi` | Hindi | हिंदी |
-| `kn` | Kannada | ಕನ್ನಡ |
-| `ta` | Tamil | தமிழ் |
-| `te` | Telugu | తెలుగు |
-| `mr` | Marathi | मराठी |
+
+| Code   | Language | Script       |
+| ------ | -------- | ------------ |
+| `en` | English  | Default      |
+| `hi` | Hindi    | हिंदी   |
+| `kn` | Kannada  | ಕನ್ನಡ   |
+| `ta` | Tamil    | தமிழ்   |
+| `te` | Telugu   | తెలుగు |
+| `mr` | Marathi  | मराठी   |
 
 ---
 
@@ -93,24 +95,27 @@ grammy Bot (index.js)          ← Message routing, rate limiting
 
 ### Design Decisions
 
-| Decision | Choice | Reason |
-|----------|--------|--------|
-| **AI Model** | Groq `llama-3.3-70b-versatile` | Free tier, ~3s response, multilingual |
-| **Telegram Library** | `grammy` | Already in OpenClaw dependencies |
-| **Transcript Engine** | `yt-dlp` subprocess | Only method that bypasses YouTube's 2025 PO token requirement |
-| **Multilingual** | Native LLM prompting | Better quality than translation layer |
-| **Caching** | `node-cache` in-memory | 3-tier: transcript 1h, summary 30min, session 15min |
-| **Context** | Per-user session with TTL | Isolated sessions, auto-expiry |
+| Decision                    | Choice                           | Reason                                                        |
+| --------------------------- | -------------------------------- | ------------------------------------------------------------- |
+| **AI Model**          | Groq `llama-3.3-70b-versatile` | Free tier, ~3s response, multilingual                         |
+| **Telegram Library**  | `grammy`                       | Already in OpenClaw dependencies                              |
+| **Transcript Engine** | `yt-dlp` subprocess            | Only method that bypasses YouTube's 2025 PO token requirement |
+| **Multilingual**      | Native LLM prompting             | Better quality than translation layer                         |
+| **Caching**           | `node-cache` in-memory         | 3-tier: transcript 1h, summary 30min, session 15min           |
+| **Context**           | Per-user session with TTL        | Isolated sessions, auto-expiry                                |
 
 ### Key Architectural Trade-offs
 
 **Transcript Extraction (yt-dlp vs npm packages)**
+
 > All npm YouTube transcript libraries (`youtube-transcript`, `youtube-captions-scraper`) fail on servers since YouTube's 2025 PO token requirement. `yt-dlp v2026+` handles this automatically via JS challenge solving. Requires local `yt-dlp` binary.
 
 **In-memory vs Persistent Storage**
+
 > node-cache provides fast in-memory sessions. For production, swap with Redis or MongoDB for persistence across restarts and horizontal scaling.
 
 **Multilingual via LLM vs Translation API**
+
 > We use native LLM multilingual capability (llama-3.3-70b-versatile is trained on multilingual data). This gives better context preservation than a translation layer, at zero extra cost.
 
 ---
@@ -122,8 +127,9 @@ node test.js
 ```
 
 Test suites:
+
 1. ✅ URL Extraction (7 URL formats)
-2. ✅ Timestamp Formatting  
+2. ✅ Timestamp Formatting
 3. ✅ Language Support (6 languages, aliasing, detection)
 4. ✅ Session Management
 5. ✅ Groq API Connectivity
@@ -137,15 +143,15 @@ Test suites:
 
 ## ⚠️ Edge Cases Handled
 
-| Edge Case | Handling |
-|-----------|----------|
-| Invalid YouTube URL | Regex validation → clear error message |
-| No transcript/subtitles | Error caught → user-friendly message |
-| Very long video | Transcript truncated to 12K chars (head 65% + tail 25%) |
-| Rate limiting | 10 requests/minute per user |
-| Multiple concurrent users | Per-user isolated sessions |
-| Bot errors | Global error handler → user notified |
-| Non-English transcript | yt-dlp auto-captions in English requested |
+| Edge Case                 | Handling                                                |
+| ------------------------- | ------------------------------------------------------- |
+| Invalid YouTube URL       | Regex validation → clear error message                 |
+| No transcript/subtitles   | Error caught → user-friendly message                   |
+| Very long video           | Transcript truncated to 12K chars (head 65% + tail 25%) |
+| Rate limiting             | 10 requests/minute per user                             |
+| Multiple concurrent users | Per-user isolated sessions                              |
+| Bot errors                | Global error handler → user notified                   |
+| Non-English transcript    | yt-dlp auto-captions in English requested               |
 
 ---
 
@@ -166,65 +172,20 @@ youtube-bot/
 
 ---
 
-## 🔧 Environment Variables
-
-```env
-# Required
-TELEGRAM_BOT_TOKEN=...     # From @BotFather
-GROQ_API_KEY=gsk_...       # From console.groq.com
-
-# Optional
-YTDLP_PATH=/path/to/yt-dlp    # Default: /opt/homebrew/bin/yt-dlp
-```
-
----
-
 ## 📸 Example Interactions
 
-**Video Summary:**
-```
-User: https://youtube.com/watch?v=...
+## Demo Screenshots
 
-Bot: 🎥 VIDEO SUMMARY
+![Screenshot 1](./assests/photo1.png)
 
-     🎥 VIDEO OVERVIEW
-     This video covers [topic]...
+![Screenshot 2](./assests/photo2.png)
 
-     📌 KEY POINTS
-     • [0:15] Introduction to...
-     • [2:30] Main concept...
-     
-     ⏱ IMPORTANT TIMESTAMPS
-     • 0:15 — Opening
-     • 2:30 — Core explanation
-     
-     🧠 CORE TAKEAWAY
-     The key insight is...
-```
+![Screenshot 3](./assests/photo3.png)
 
-**Q&A:**
-```
-User: What did he say about pricing?
+## summarize in hindi
 
-Bot: 💡 Answer:
-     At 3:45, the speaker mentions that pricing starts at $99/month...
-```
+![Screenshot 4](./assests/photo4.png)
 
-**Language Switch:**
-```
-User: /language hi
+## invalid yt-url handle and no transcript video
 
-Bot: ✅ Language set to 🇮🇳 हिंदी (Hindi)!
-     Send a YouTube link to get a summary in this language.
-```
-
----
-
-## 🛣️ Roadmap
-
-- [ ] Redis for persistent session storage
-- [ ] Webhook mode for production deployment  
-- [ ] Group chat support
-- [ ] Export summaries as PDF
-- [ ] Voice message transcription
-- [ ] Tamil, Telugu auto-captions support
+![Screenshot 5](./assests/photo5.png)

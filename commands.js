@@ -1,34 +1,24 @@
-/**
- * commands.js — Telegram command handlers
- * Handlers for /start, /help, /summary, /language, /clear, /deepdive, /actionpoints
- */
+// Telegram command handlers
 
 import { getSession, setSession, clearSession, setUserLanguage, getUserLanguage } from './session.js';
 import { resolveLanguageCode, getLanguageDisplay, SUPPORTED_LANGUAGES, UI } from './languages.js';
 import { summarizeVideo, deepDiveAnalysis, extractActionPoints } from './summarizer.js';
 import { deepDiveAnalysis as _deepDive } from './summarizer.js';
 
-/**
- * /start command
- */
+// /start command
 export async function handleStart(ctx) {
   await ctx.reply(UI.en.start, { parse_mode: 'Markdown' });
 }
 
-/**
- * /help command
- */
+// /help command
 export async function handleHelp(ctx) {
   await ctx.reply(UI.en.help, { parse_mode: 'Markdown' });
 }
 
-/**
- * /language <code> command
- * Sets the user's preferred language
- */
+// /language command
 export async function handleLanguage(ctx) {
   const userId = ctx.from?.id;
-  const args = ctx.match?.trim(); // text after /language
+  const args = ctx.match?.trim();
 
   if (!args) {
     const langList = Object.entries(SUPPORTED_LANGUAGES)
@@ -48,35 +38,24 @@ export async function handleLanguage(ctx) {
   await ctx.reply(UI.en.langSet(code), { parse_mode: 'Markdown' });
 }
 
-/**
- * /clear command
- * Resets user session context
- */
+// /clear command
 export async function handleClear(ctx) {
   clearSession(ctx.from?.id);
   await ctx.reply(UI.en.cleared, { parse_mode: 'Markdown' });
 }
 
-/**
- * /summary <url> command
- * Processes a YouTube URL directly from a command
- */
+// /summary command
 export async function handleSummaryCommand(ctx) {
   const url = ctx.match?.trim();
   if (!url) {
     await ctx.reply('Please provide a YouTube URL:\n`/summary https://youtube.com/watch?v=...`', { parse_mode: 'Markdown' });
     return;
   }
-  // Delegate to the URL handler which is imported in index.js
-  // We call it with the URL embedded in the message text
   ctx._overrideUrl = url;
-  return url; // Return URL to be handled by index.js
+  return url;
 }
 
-/**
- * /deepdive command
- * Detailed analysis of the last loaded video
- */
+// /deepdive command
 export async function handleDeepdive(ctx) {
   const userId = ctx.from?.id;
   const session = getSession(userId);
@@ -86,7 +65,7 @@ export async function handleDeepdive(ctx) {
     return;
   }
 
-  await ctx.reply('🔍 *Generating deep-dive analysis...*', { parse_mode: 'Markdown' });
+  await ctx.reply('*Generating deep-dive analysis...*', { parse_mode: 'Markdown' });
 
   try {
     const language = getUserLanguage(userId);
@@ -98,10 +77,7 @@ export async function handleDeepdive(ctx) {
   }
 }
 
-/**
- * /actionpoints command
- * Extract action items from last loaded video
- */
+// /actionpoints command
 export async function handleActionPoints(ctx) {
   const userId = ctx.from?.id;
   const session = getSession(userId);
@@ -111,7 +87,7 @@ export async function handleActionPoints(ctx) {
     return;
   }
 
-  await ctx.reply('✅ *Extracting action points...*', { parse_mode: 'Markdown' });
+  await ctx.reply('*Extracting action points...*', { parse_mode: 'Markdown' });
 
   try {
     const language = getUserLanguage(userId);
@@ -123,12 +99,7 @@ export async function handleActionPoints(ctx) {
   }
 }
 
-/**
- * Send a long message by splitting it into chunks
- * Telegram max message length: 4096 characters
- * @param {object} ctx
- * @param {string} text
- */
+// Send long message by splitting into chunks
 export async function sendLongMessage(ctx, text) {
   const MAX_LEN = 4000;
   if (text.length <= MAX_LEN) {
@@ -136,7 +107,7 @@ export async function sendLongMessage(ctx, text) {
     return;
   }
 
-  // Split on double newlines (paragraph boundaries)
+  // Split on paragraph boundaries
   const parts = [];
   let current = '';
   const paragraphs = text.split('\n\n');
@@ -153,7 +124,6 @@ export async function sendLongMessage(ctx, text) {
 
   for (const part of parts) {
     await ctx.reply(part, { parse_mode: 'Markdown' });
-    // Small delay to avoid flooding
     await new Promise(r => setTimeout(r, 300));
   }
 }

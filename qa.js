@@ -1,8 +1,5 @@
-/**
- * qa.js — Context-aware Q&A engine
- * Answers questions grounded strictly in the video transcript
- * No hallucination: if answer not in transcript, says so explicitly
- */
+// Context-aware Q&A engine
+// Answers grounded strictly in transcript
 
 import Groq from 'groq-sdk';
 import { getLanguageInstruction } from './languages.js';
@@ -16,14 +13,7 @@ function getGroqClient() {
   return new Groq({ apiKey });
 }
 
-/**
- * Answer a question about the video using transcript as ground truth
- * @param {string} question User's question
- * @param {string} transcriptText Full transcript text
- * @param {string} existingSummary Existing summary for extra context
- * @param {string} language Language code
- * @returns {Promise<string>} Answer
- */
+// Answer question about video
 export async function answerQuestion(question, transcriptText, existingSummary, language = 'en') {
   const groq = getGroqClient();
   const langInstruction = getLanguageInstruction(language);
@@ -33,7 +23,7 @@ export async function answerQuestion(question, transcriptText, existingSummary, 
 
 CRITICAL RULES:
 1. Answer ONLY based on information present in the provided transcript
-2. If the answer is NOT in the transcript, respond EXACTLY with: "❌ This topic is not covered in the video."
+2. If the answer is NOT in the transcript, respond EXACTLY with: "This topic is not covered in the video."
 3. Include relevant timestamps (e.g., "At 2:30, the speaker says...") when available
 4. Be concise and direct
 5. Do NOT make up, infer, or add external knowledge
@@ -60,16 +50,12 @@ Answer the question based ONLY on the transcript above.`;
   });
 
   const answer = response.choices[0]?.message?.content?.trim();
-  if (!answer) return '❌ Could not generate an answer. Please try again.';
+  if (!answer) return 'Could not generate an answer. Please try again.';
 
-  return `💡 *Answer:*\n\n${answer}`;
+  return `*Answer:*\n\n${answer}`;
 }
 
-/**
- * Validate that a question is a genuine question and not a YouTube URL
- * @param {string} text
- * @returns {boolean}
- */
+// Validate question
 export function isValidQuestion(text) {
   if (!text || text.trim().length < 3) return false;
   if (/(?:youtube\.com|youtu\.be)/i.test(text)) return false;

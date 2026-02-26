@@ -1,15 +1,12 @@
-/**
- * summarizer.js — Groq-powered YouTube video summarization
- * Model: llama-3.3-70b-versatile (fast, multilingual, free tier)
- * Cache: 30-minute summary cache per (videoId + language)
- */
+// Groq-powered video summarization
+// Uses llama-3.3-70b-versatile model
 
 import Groq from 'groq-sdk';
 import NodeCache from 'node-cache';
 import { getLanguageInstruction } from './languages.js';
 import { getTranscriptForLLM } from './transcript.js';
 
-const summaryCache = new NodeCache({ stdTTL: 1800, checkperiod: 300 });
+const summaryCache = new NodeCache({ stdTTL: 1800, checkperiod: 300 }); // 30 minutes
 
 const MODEL = 'llama-3.3-70b-versatile';
 
@@ -19,17 +16,10 @@ function getGroqClient() {
   return new Groq({ apiKey });
 }
 
-/**
- * Generate a structured video summary using Groq
- * @param {string} videoId
- * @param {string} transcriptText
- * @param {string} language Language code ('en', 'hi', 'kn', ...)
- * @returns {Promise<string>} Formatted summary text
- */
+// Generate video summary
 export async function summarizeVideo(videoId, transcriptText, language = 'en') {
   const cacheKey = `summary_${videoId}_${language}`;
 
-  // Check summary cache
   const cached = summaryCache.get(cacheKey);
   if (cached) return cached;
 
@@ -48,22 +38,22 @@ ${safeTranscript}
 
 Provide your response in EXACTLY this format (translated to the requested language):
 
-🎥 *VIDEO OVERVIEW*
+*VIDEO OVERVIEW*
 [2-3 clear sentences about what this video covers]
 
-📌 *KEY POINTS*
+*KEY POINTS*
 • [Timestamp MM:SS] Point 1
 • [Timestamp MM:SS] Point 2
 • [Timestamp MM:SS] Point 3
 • [Timestamp MM:SS] Point 4
 • [Timestamp MM:SS] Point 5
 
-⏱ *IMPORTANT TIMESTAMPS*
+*IMPORTANT TIMESTAMPS*
 • MM:SS — [What happens here]
 • MM:SS — [What happens here]
 • MM:SS — [What happens here]
 
-🧠 *CORE TAKEAWAY*
+*CORE TAKEAWAY*
 [1-2 sentences capturing the most important insight]
 
 Keep it concise, structured, and use real timestamps from the transcript.`;
@@ -78,21 +68,14 @@ Keep it concise, structured, and use real timestamps from the transcript.`;
     max_tokens: 1024
   });
 
-  const summary = response.choices[0]?.message?.content?.trim() || '❌ Could not generate summary.';
+  const summary = response.choices[0]?.message?.content?.trim() || 'Could not generate summary.';
 
-  // Cache the result
   summaryCache.set(cacheKey, summary);
 
   return summary;
 }
 
-/**
- * Generate a deep-dive analysis of the video
- * @param {string} transcriptText
- * @param {string} existingSummary
- * @param {string} language
- * @returns {Promise<string>}
- */
+// Generate deep-dive analysis
 export async function deepDiveAnalysis(transcriptText, existingSummary, language = 'en') {
   const groq = getGroqClient();
   const langInstruction = getLanguageInstruction(language);
@@ -111,21 +94,21 @@ ${existingSummary}
 
 Provide:
 
-🔍 *DEEP DIVE ANALYSIS*
+*DEEP DIVE ANALYSIS*
 
-📚 *Main Themes & Concepts*
+*Main Themes & Concepts*
 [Identify 3-5 core themes with explanation]
 
-💡 *Key Insights*
+*Key Insights*
 [5+ insights with supporting context from the video]
 
-🔗 *Connections & Implications*
+*Connections & Implications*
 [How the ideas connect and what they mean for the viewer]
 
-⚠️ *Critical Points to Note*
+*Critical Points to Note*
 [Important caveats, disclaimers, or nuances mentioned]
 
-📊 *Evidence & Examples Used*
+*Evidence & Examples Used*
 [Data, stories, or examples the speaker provides]`;
 
   const response = await groq.chat.completions.create({
@@ -138,15 +121,10 @@ Provide:
     max_tokens: 1500
   });
 
-  return response.choices[0]?.message?.content?.trim() || '❌ Could not generate deep-dive analysis.';
+  return response.choices[0]?.message?.content?.trim() || 'Could not generate deep-dive analysis.';
 }
 
-/**
- * Extract action points from the video
- * @param {string} transcriptText
- * @param {string} language
- * @returns {Promise<string>}
- */
+// Extract action points
 export async function extractActionPoints(transcriptText, language = 'en') {
   const groq = getGroqClient();
   const langInstruction = getLanguageInstruction(language);
@@ -162,20 +140,20 @@ ${safeTranscript}
 
 Format your response as:
 
-✅ *ACTION POINTS*
+*ACTION POINTS*
 
-🎯 *Immediate Actions (Do Today)*
+*Immediate Actions (Do Today)*
 1. [Action] — Why: [reason from video]
 2. [Action] — Why: [reason from video]
 
-📅 *Short-term Actions (This Week)*
+*Short-term Actions (This Week)*
 1. [Action]
 2. [Action]
 
-🚀 *Long-term Goals*
+*Long-term Goals*
 1. [Action]
 
-📝 *Key Resources Mentioned*
+*Key Resources Mentioned*
 • [tools, books, links mentioned in video]
 
 If the video is not instructional/actionable, say so clearly.`;
@@ -190,5 +168,5 @@ If the video is not instructional/actionable, say so clearly.`;
     max_tokens: 1024
   });
 
-  return response.choices[0]?.message?.content?.trim() || '❌ Could not extract action points.';
+  return response.choices[0]?.message?.content?.trim() || 'Could not extract action points.';
 }
